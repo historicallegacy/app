@@ -68,7 +68,7 @@ h2{font:600 30px/1.1 'Cormorant Garamond',serif;margin:0}
  <p class="msg ok" id="msg" role="status">Apertura del libro…</p>
  <div class="azioni" id="azioni"></div>
 </main>
-<footer class="made">Made with Claude<br>Release 3.0</footer>
+<footer class="made">Made with Claude<br>Release 3.1</footer>
 <script>
 (function(){
 const DATI=location.hostname==='appassets.androidplatform.net'?'https://historicallegacy.github.io/app/dati/':'../dati/';
@@ -102,9 +102,11 @@ async function scheda(a,ms){
 }
 const esc=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const $=s=>document.querySelector(s);
-const q=new URLSearchParams(location.search),id=q.get('f'),SYS=q.get('sys');
+const q=new URLSearchParams(location.search),id=q.get('f'),SYS=q.get('sys'),AGG=q.get('agg')==='1';
 if(SYS==='dark'||SYS==='light')document.documentElement.setAttribute('data-theme',SYS);
 window.setSys=v=>document.documentElement.setAttribute('data-theme',v);
+/* ?agg=1 viene da «Aggiorna il libro» (menù Altro): si toglie dall'indirizzo, così ricaricando non si ripete */
+if(AGG){q.delete('agg');try{history.replaceState(null,'',location.pathname+'?'+q)}catch(e){}}
 const hub=()=>location.replace('../hub/index.html?sys='+(SYS==='dark'?'dark':'light'));
 const stato=t=>{$('#msg').className='msg ok';$('#msg').textContent=t};
 function errore(t,b){$('#bar').hidden=true;$('#msg').className='msg';$('#msg').textContent=t;
@@ -121,7 +123,11 @@ async function scarica(url,tot){
  const u=new Uint8Array(n);let o=0;for(const p of pz){u.set(p,o);o+=p.length}return u;
 }
 /* il libro decifrato: la pagina del sito e le foto (che diventano indirizzi blob: in memoria) */
-function mostra(pl,k){
+/* avviso in basso, sopra il menù del libro, che sparisce da solo */
+const avviso=t=>t?'<script>(function(){var d=document.createElement("div");d.setAttribute("role","status");d.textContent='+JSON.stringify(t)+';'
+ +'d.style.cssText="position:fixed;left:50%;bottom:84px;transform:translateX(-50%);z-index:9999;background:#24361C;color:#F1E3B8;padding:11px 20px;border-radius:999px;font:15px/1.35 \'Source Serif 4\',Georgia,serif;box-shadow:0 4px 18px rgba(0,0,0,.3);max-width:88vw;text-align:center;transition:opacity .4s";'
+ +'document.body.appendChild(d);setTimeout(function(){d.style.opacity="0"},3600);setTimeout(function(){d.remove()},4100)})();<\/script>':'';
+function mostra(pl,k,esito){
  const n=new DataView(pl.buffer,pl.byteOffset,pl.byteLength).getUint32(0);
  const testa=JSON.parse(td.decode(pl.subarray(4,4+n)));
  let o=4+n,html='';const IM={};
@@ -130,6 +136,7 @@ function mostra(pl,k){
  html=html.replace(/(["'])(img\/[^"'<>\s]+)/g,(x,c,f)=>c+(IM[f]||f));
  const pre='<script>window.HL_FAM='+JSON.stringify(k||'sito')+';window.HL_IMGS='+JSON.stringify(IM)+';<\/script>';
  html=html.replace(/<head[^>]*>/i,h=>h+pre);
+ if(esito)html=html.replace(/<\/body>(?![\s\S]*<\/body>)/i,avviso(esito)+'</body>');
  document.open();document.write(html);document.close();
 }
 async function apri(){
@@ -144,16 +151,19 @@ async function apri(){
   errore('Questo codice non è più attivo. Chiedi il codice nuovo all’autore.',[['Torna all’accesso',hub]]);return;
  }
  if(m){Object.assign(a,{k:m.k,n:m.n,c:m.c,i:m.i,col:m.col});salva(acc);$('#nome').textContent=m.n}
- let vec=null,buf=null;
+ let vec=null,buf=null,esito='';
  if(cache)try{vec=await cache.match(URLD)}catch(e){}
- if(vec&&(!m||vec.headers.get('x-hl-v')===m.v))buf=await vec.arrayBuffer();
+ if(vec&&(!m||vec.headers.get('x-hl-v')===m.v)){
+  buf=await vec.arrayBuffer();
+  if(AGG)esito=m?'Il libro è già aggiornato':'Senza connessione non si può aggiornare: resta la copia già sul telefono';
+ }
  if(!buf){
   if(!m){errore('Per aprire il libro la prima volta serve la connessione a Internet.',[['Riprova',()=>location.reload()],['Torna all’accesso',hub]]);return}
   try{
-   buf=await scarica(URLD,m.s);
+   buf=await scarica(URLD,m.s);if(vec)esito='Scaricata la versione aggiornata del libro';
    if(cache)try{await cache.put(URLD,new Response(buf,{headers:{'content-type':'application/octet-stream','x-hl-v':m.v}}))}catch(e){}
   }catch(e){
-   if(vec)buf=await vec.arrayBuffer();
+   if(vec){buf=await vec.arrayBuffer();if(AGG)esito='Aggiornamento non riuscito: resta la copia già sul telefono'}
    else{errore('Scaricamento non riuscito: controlla la connessione e riprova.',[['Riprova',()=>location.reload()],['Torna all’accesso',hub]]);return}
   }
  }
@@ -163,7 +173,7 @@ async function apri(){
   if(cache)try{await cache.delete(URLD)}catch(x){}
   errore('Il libro scaricato non si apre. Riprova.',[['Riprova',()=>location.reload()],['Torna all’accesso',hub]]);return;
  }
- mostra(pl,(m&&m.k)||a.k);
+ mostra(pl,(m&&m.k)||a.k,esito);
 }
 apri().catch(()=>errore('Il libro non si apre su questo telefono. Aggiorna il sistema o il browser e riprova.',[['Torna all’accesso',hub]]));
 })();
