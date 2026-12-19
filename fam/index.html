@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Historical Legacy">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#24361C">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../icone/apple-touch-icon.png">
+<script>
+// come nell'app Android: la pagina riceve il tema del telefono (?sys=light|dark) e lo segue se cambia
+(function(){var m=matchMedia('(prefers-color-scheme: dark)'),q=new URLSearchParams(location.search);
+if(!q.get('sys')){q.set('sys',m.matches?'dark':'light');history.replaceState(history.state,'',location.pathname+'?'+q+location.hash)}
+var f=function(){window.setSys&&window.setSys(m.matches?'dark':'light')};m.addEventListener?m.addEventListener('change',f):m.addListener(f);
+if('serviceWorker' in navigator)addEventListener('load',function(){navigator.serviceWorker.register('../sw.js',{scope:'../'})});})();
+</script>
+
+<title>Historical Legacy</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Source+Serif+4:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light;--bg:#FAF8F1;--ink:#1D2119;--mut:#5E6358;--card:#fff;--line:#DDDCCF;--g:#3E5630;--band:#24361C;--err:#9B2335}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#13160F;--ink:#ECEAE1;--mut:#A9AC9F;--card:#1C2018;--line:#343A2E;--g:#A9C78F;--band:#0E150A;--err:#E7838F}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#13160F;--ink:#ECEAE1;--mut:#A9AC9F;--card:#1C2018;--line:#343A2E;--g:#A9C78F;--band:#0E150A;--err:#E7838F}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.5 'Source Serif 4',Georgia,serif;min-height:100vh;display:flex;flex-direction:column}
+header{background:var(--band);color:#F1E3B8;text-align:center;padding:36px 20px 26px}
+header .lg{width:110px;height:76px;margin:0 auto 8px;color:#F1E3B8}
+h1{font:600 40px/1 'Cormorant Garamond',serif;margin:0;color:#fff}
+header p{margin:8px 0 0;color:#C9D4BC;font-size:16px}
+main{flex:1;width:100%;max-width:400px;margin:0 auto;padding:22px 20px 18px;text-align:center}
+h2{font:600 30px/1.1 'Cormorant Garamond',serif;margin:0}
+.made{text-align:center;color:var(--mut);font-size:13.5px;line-height:1.5;padding:4px 16px 26px}
+.btn{display:inline-block;min-height:48px;padding:10px 24px;border-radius:999px;border:0;background:var(--g);color:var(--bg);font:600 17px/1.2 'Source Serif 4',serif;cursor:pointer;text-decoration:none}
+.btn.sec{background:none;border:1px solid var(--g);color:var(--g)}
+.btn:focus-visible,input:focus-visible{outline:3px solid var(--g);outline-offset:2px}
+.btn:disabled{opacity:.55;cursor:default}
+.msg{min-height:22px;color:var(--err);font-size:14.5px;margin:8px 0}
+.msg.ok{color:var(--mut)}
+#nome{font:600 30px/1.15 'Cormorant Garamond',serif;margin:6px 0 0;min-height:1.15em}
+.bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin:18px auto 6px;max-width:280px}
+.bar i{display:block;height:100%;width:0;background:var(--g);transition:width .2s}
+.azioni{display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:16px}
+</style>
+</head>
+<body>
+<header><div class="lg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="56 92 288 200" width="100%" height="100%" aria-hidden="true"><path d="M 200 262 C 170 244, 120 240, 68 250 L 68 274 C 120 264, 170 268, 200 284" fill="#F6F5EF" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M 200 288 C 170 272, 120 268, 68 278" fill="none" stroke="currentColor" stroke-width=".9"/><path d="M 200 292 C 170 276, 120 272, 70 282" fill="none" stroke="currentColor" stroke-width=".9"/><path d="M 174 252.0 C 140 246.0, 110 246.0, 84 250.0" fill="none" stroke="currentColor" stroke-width=".7" opacity=".6"/><path d="M 174 258.2 C 140 252.0, 110 252.0, 84 256.0" fill="none" stroke="currentColor" stroke-width=".7" opacity=".6"/><path d="M 174 264.4 C 140 258.0, 110 258.0, 84 262.0" fill="none" stroke="currentColor" stroke-width=".7" opacity=".6"/><path d="M 174 270.6 C 140 264.0, 110 264.0, 84 268.0" fill="none" stroke="currentColor" stroke-width=".7" opacity=".6"/><path d="M 200 262 C 230 244, 280 240, 332 250 L 332 274 C 280 264, 230 268, 200 284" fill="#F6F5EF" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M 200 288 C 230 272, 280 268, 332 278" fill="none" stroke="currentColor" stroke-width=".9"/><path d="M 200 292 C 230 276, 280 272, 330 282" fill="none" stroke="currentColor" stroke-width=".9"/><path d="M 226 252.0 C 260 246.0, 290 246.0, 316 250.0" fill="none" stroke="currentColor" stroke-width=".7" opacity=".6"/><path d="M 226 258.2 C 260 252.0, 290 252.0, 316 256.0" fill="none" stroke="currentColor" stroke-width=".7" opacity=".6"/><path d="M 226 264.4 C 260 258.0, 290 258.0, 316 262.0" fill="none" stroke="currentColor" stroke-width=".7" opacity=".6"/><path d="M 226 270.6 C 260 264.0, 290 264.0, 316 268.0" fill="none" stroke="currentColor" stroke-width=".7" opacity=".6"/><path d="M 200 262 L 200 284" stroke="currentColor" stroke-width="1.6"/><g transform="translate(95 96.19999999999999) scale(1.05)"><path d="M66 156 C 76 124, 89 84, 100 54" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round"/>
+<path d="M134 156 C 124 124, 111 84, 100 54" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round"/>
+<path d="M80 121 C 91 113, 109 113, 120 121" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>
+<path d="M100 54 C 92 50, 84 52, 75 57" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+<path d="M100 54 C 108 50, 116 52, 125 57" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+<path d="M97 63 C 88 66, 80 69, 71 71" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+<path d="M103 63 C 112 66, 120 69, 129 71" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+<ellipse cx="100" cy="37" rx="5" ry="12" fill="currentColor"/>
+<ellipse cx="85" cy="43" rx="4.5" ry="11" fill="currentColor" transform="rotate(-38 85 43)"/>
+<ellipse cx="115" cy="43" rx="4.5" ry="11" fill="currentColor" transform="rotate(38 115 43)"/>
+<ellipse cx="73" cy="55" rx="4" ry="10" fill="currentColor" transform="rotate(-62 73 55)"/>
+<ellipse cx="127" cy="55" rx="4" ry="10" fill="currentColor" transform="rotate(62 127 55)"/>
+<ellipse cx="66" cy="71" rx="3.6" ry="9" fill="currentColor" transform="rotate(-84 66 71)"/>
+<ellipse cx="134" cy="71" rx="3.6" ry="9" fill="currentColor" transform="rotate(84 134 71)"/>
+<circle cx="90" cy="61" r="3.6" fill="currentColor"/><circle cx="110" cy="61" r="3.6" fill="currentColor"/></g></svg></div><h1>Historical Legacy</h1><p>I libri di famiglia</p></header>
+<main>
+ <h2 id="nome"></h2>
+ <div class="bar" id="bar" hidden><i id="barv"></i></div>
+ <p class="msg ok" id="msg" role="status">Apertura del libro…</p>
+ <div class="azioni" id="azioni"></div>
+</main>
+<footer class="made">Made with Claude<br>Release 3.0</footer>
+<script>
+(function(){
+const DATI=location.hostname==='appassets.androidplatform.net'?'https://historicallegacy.github.io/app/dati/':'../dati/';
+const SALE='historicallegacy:dati:3',GIRI=300000,ACC='hl_acc3';
+const te=new TextEncoder(),td=new TextDecoder();
+const hex=b=>Array.from(b,x=>x.toString(16).padStart(2,'0')).join('');
+const b64=b=>btoa(String.fromCharCode.apply(null,b));
+const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const norm=c=>String(c).toUpperCase().replace(/[^A-Z0-9]/g,'');
+async function deriva(c){
+ const km=await crypto.subtle.importKey('raw',te.encode(norm(c)),'PBKDF2',false,['deriveBits']);
+ const b=new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:te.encode(SALE),iterations:GIRI},km,512));
+ return {kb:b.slice(0,32),id:hex(b.slice(32,48))};
+}
+async function decifra(kb,buf){
+ const u=new Uint8Array(buf);
+ if(u.length<31||u[0]!==72||u[1]!==76||u[2]!==51)throw new Error('formato');
+ const k=await crypto.subtle.importKey('raw',kb,'AES-GCM',false,['decrypt']);
+ return new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:u.slice(3,15)},k,u.slice(15)));
+}
+function prendi(url,ms){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);
+ return fetch(url,{cache:'no-store',signal:c.signal}).then(r=>{clearTimeout(t);return r},e=>{clearTimeout(t);throw e})}
+function accessi(){try{const a=JSON.parse(localStorage.getItem(ACC)||'[]');return Array.isArray(a)?a:[]}catch(e){return []}}
+function salva(a){try{localStorage.setItem(ACC,JSON.stringify(a))}catch(e){}}
+/* scheda della famiglia online: l'oggetto, 'via' se il codice non esiste (o non è più attivo), null se manca la rete */
+async function scheda(a,ms){
+ let r;try{r=await prendi(DATI+a.id+'.m',ms||8000)}catch(e){return null}
+ if(r.status===404)return 'via';
+ if(!r.ok)return null;
+ try{return JSON.parse(td.decode(await decifra(unb64(a.kb),await r.arrayBuffer())))}catch(e){return 'via'}
+}
+const esc=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const $=s=>document.querySelector(s);
+const q=new URLSearchParams(location.search),id=q.get('f'),SYS=q.get('sys');
+if(SYS==='dark'||SYS==='light')document.documentElement.setAttribute('data-theme',SYS);
+window.setSys=v=>document.documentElement.setAttribute('data-theme',v);
+const hub=()=>location.replace('../hub/index.html?sys='+(SYS==='dark'?'dark':'light'));
+const stato=t=>{$('#msg').className='msg ok';$('#msg').textContent=t};
+function errore(t,b){$('#bar').hidden=true;$('#msg').className='msg';$('#msg').textContent=t;
+ $('#azioni').innerHTML='';b.forEach(([l,f],j)=>{const x=document.createElement('button');x.className='btn'+(j?' sec':'');x.textContent=l;x.onclick=f;$('#azioni').appendChild(x)})}
+const MB=n=>(n/1048576).toLocaleString('it-IT',{maximumFractionDigits:1});
+/* scarica il libro cifrato mostrando l'avanzamento */
+async function scarica(url,tot){
+ const r=await fetch(url,{cache:'no-store'});if(!r.ok)throw new Error('http '+r.status);
+ $('#bar').hidden=false;
+ if(!r.body||!r.body.getReader)return new Uint8Array(await r.arrayBuffer());
+ const rd=r.body.getReader(),pz=[];let n=0;
+ for(;;){const {done,value}=await rd.read();if(done)break;pz.push(value);n+=value.length;
+  $('#barv').style.width=Math.min(100,tot?n*100/tot:0)+'%';stato(`Scaricamento del libro: ${MB(n)} di ${MB(tot||n)} MB`)}
+ const u=new Uint8Array(n);let o=0;for(const p of pz){u.set(p,o);o+=p.length}return u;
+}
+/* il libro decifrato: la pagina del sito e le foto (che diventano indirizzi blob: in memoria) */
+function mostra(pl,k){
+ const n=new DataView(pl.buffer,pl.byteOffset,pl.byteLength).getUint32(0);
+ const testa=JSON.parse(td.decode(pl.subarray(4,4+n)));
+ let o=4+n,html='';const IM={};
+ for(const [nome,tipo,len] of testa.f){const p=pl.subarray(o,o+len);o+=len;
+  if(nome==='index.html')html=td.decode(p);else IM[nome]=URL.createObjectURL(new Blob([p],{type:tipo}))}
+ html=html.replace(/(["'])(img\/[^"'<>\s]+)/g,(x,c,f)=>c+(IM[f]||f));
+ const pre='<script>window.HL_FAM='+JSON.stringify(k||'sito')+';window.HL_IMGS='+JSON.stringify(IM)+';<\/script>';
+ html=html.replace(/<head[^>]*>/i,h=>h+pre);
+ document.open();document.write(html);document.close();
+}
+async function apri(){
+ let acc=accessi();const a=acc.find(x=>x.id===id);
+ if(!a){hub();return}
+ if(a.n)$('#nome').textContent=a.n;
+ const kb=unb64(a.kb),URLD=DATI+id+'.d';
+ let cache=null;try{cache=await caches.open('hl-dati')}catch(e){}
+ const m=await scheda(a,8000);
+ if(m==='via'){
+  acc=acc.filter(x=>x.id!==id);salva(acc);if(cache)try{await cache.delete(URLD)}catch(e){}
+  errore('Questo codice non è più attivo. Chiedi il codice nuovo all’autore.',[['Torna all’accesso',hub]]);return;
+ }
+ if(m){Object.assign(a,{k:m.k,n:m.n,c:m.c,i:m.i,col:m.col});salva(acc);$('#nome').textContent=m.n}
+ let vec=null,buf=null;
+ if(cache)try{vec=await cache.match(URLD)}catch(e){}
+ if(vec&&(!m||vec.headers.get('x-hl-v')===m.v))buf=await vec.arrayBuffer();
+ if(!buf){
+  if(!m){errore('Per aprire il libro la prima volta serve la connessione a Internet.',[['Riprova',()=>location.reload()],['Torna all’accesso',hub]]);return}
+  try{
+   buf=await scarica(URLD,m.s);
+   if(cache)try{await cache.put(URLD,new Response(buf,{headers:{'content-type':'application/octet-stream','x-hl-v':m.v}}))}catch(e){}
+  }catch(e){
+   if(vec)buf=await vec.arrayBuffer();
+   else{errore('Scaricamento non riuscito: controlla la connessione e riprova.',[['Riprova',()=>location.reload()],['Torna all’accesso',hub]]);return}
+  }
+ }
+ stato('Apertura del libro…');
+ let pl;
+ try{pl=await decifra(kb,buf)}catch(e){
+  if(cache)try{await cache.delete(URLD)}catch(x){}
+  errore('Il libro scaricato non si apre. Riprova.',[['Riprova',()=>location.reload()],['Torna all’accesso',hub]]);return;
+ }
+ mostra(pl,(m&&m.k)||a.k);
+}
+apri().catch(()=>errore('Il libro non si apre su questo telefono. Aggiorna il sistema o il browser e riprova.',[['Torna all’accesso',hub]]));
+})();
+</script>
+</body>
+</html>
