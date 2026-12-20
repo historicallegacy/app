@@ -68,7 +68,7 @@ h2{font:600 30px/1.1 'Cormorant Garamond',serif;margin:0}
  <p class="msg ok" id="msg" role="status">Apertura del libro…</p>
  <div class="azioni" id="azioni"></div>
 </main>
-<footer class="made">Made with Claude<br>Release 3.1</footer>
+<footer class="made">Made with Claude<br>Release 3.2</footer>
 <script>
 (function(){
 const DATI=location.hostname==='appassets.androidplatform.net'?'https://historicallegacy.github.io/app/dati/':'../dati/';
@@ -127,14 +127,38 @@ async function scarica(url,tot){
 const avviso=t=>t?'<script>(function(){var d=document.createElement("div");d.setAttribute("role","status");d.textContent='+JSON.stringify(t)+';'
  +'d.style.cssText="position:fixed;left:50%;bottom:84px;transform:translateX(-50%);z-index:9999;background:#24361C;color:#F1E3B8;padding:11px 20px;border-radius:999px;font:15px/1.35 \'Source Serif 4\',Georgia,serif;box-shadow:0 4px 18px rgba(0,0,0,.3);max-width:88vw;text-align:center;transition:opacity .4s";'
  +'document.body.appendChild(d);setTimeout(function(){d.style.opacity="0"},3600);setTimeout(function(){d.remove()},4100)})();<\/script>':'';
-function mostra(pl,k,esito){
+/* «Libro di Famiglia (PDF)» (app 3.2, 20 dicembre 2026): funzione messa nella pagina del libro (window.HL_PDF), autonoma:
+   scarica il PDF cifrato <id>.p, lo decifra con la chiave della famiglia e lo salva. Su Android lo passa all'app
+   (window.HLAndroid), che lo mette in Download e lo apre; su iPhone e nel browser lo scarica come file. */
+const PDFJS=`window.HL_PDF=async function(){var P=window.HL_PDFINFO;if(!P||window.HL_PDFBUSY)return;window.HL_PDFBUSY=1;
+var d=document.getElementById('hlpdf');if(!d){d=document.createElement('div');d.id='hlpdf';d.setAttribute('role','status');
+d.style.cssText="position:fixed;left:50%;bottom:84px;transform:translateX(-50%);z-index:9999;background:#24361C;color:#F1E3B8;padding:11px 20px;border-radius:999px;font:15px/1.35 'Source Serif 4',Georgia,serif;box-shadow:0 4px 18px rgba(0,0,0,.3);max-width:88vw;text-align:center;transition:opacity .4s";document.body.appendChild(d)}
+var msg=function(t,fine){d.style.opacity='1';d.textContent=t;if(fine){setTimeout(function(){d.style.opacity='0'},4000);window.HL_PDFBUSY=0}};
+var mb=function(n){return (n/1048576).toLocaleString('it-IT',{maximumFractionDigits:1})};
+try{msg('Scaricamento del libro in PDF…');
+var r=await fetch(P.u,{cache:'no-store'});if(!r.ok)throw new Error('http');
+var pz=[],n=0;if(r.body&&r.body.getReader){var rd=r.body.getReader();for(;;){var x=await rd.read();if(x.done)break;pz.push(x.value);n+=x.value.length;msg('Libro in PDF: '+mb(n)+' di '+mb(P.s||n)+' MB')}}
+else{var ab=new Uint8Array(await r.arrayBuffer());pz.push(ab);n=ab.length}
+var u=new Uint8Array(n),o=0;pz.forEach(function(p){u.set(p,o);o+=p.length});
+if(u.length<31||u[0]!==72||u[1]!==76||u[2]!==51)throw new Error('formato');
+var kb=Uint8Array.from(atob(P.kb),function(c){return c.charCodeAt(0)});
+var k=await crypto.subtle.importKey('raw',kb,'AES-GCM',false,['decrypt']);
+var pdf=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:u.slice(3,15)},k,u.slice(15)));
+if(window.HLAndroid&&window.HLAndroid.pdfInizio){msg('Salvataggio del PDF sul telefono…');window.HLAndroid.pdfInizio(P.n);
+ for(var i=0;i<pdf.length;i+=393216){var c=pdf.subarray(i,i+393216),s='';for(var j=0;j<c.length;j+=32768)s+=String.fromCharCode.apply(null,c.subarray(j,j+32768));window.HLAndroid.pdfPezzo(btoa(s))}
+ window.HLAndroid.pdfFine();msg('Libro in PDF salvato in Download',true)}
+else{var url=URL.createObjectURL(new Blob([pdf],{type:'application/pdf'})),a=document.createElement('a');a.href=url;a.download=P.n;a.rel='noopener';
+ document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url)},60000);msg('Libro in PDF scaricato',true)}
+}catch(e){msg('Scaricamento del PDF non riuscito: controlla la connessione e riprova.',true)}};`;
+function mostra(pl,k,esito,pdf){
  const n=new DataView(pl.buffer,pl.byteOffset,pl.byteLength).getUint32(0);
  const testa=JSON.parse(td.decode(pl.subarray(4,4+n)));
  let o=4+n,html='';const IM={};
  for(const [nome,tipo,len] of testa.f){const p=pl.subarray(o,o+len);o+=len;
   if(nome==='index.html')html=td.decode(p);else IM[nome]=URL.createObjectURL(new Blob([p],{type:tipo}))}
  html=html.replace(/(["'])(img\/[^"'<>\s]+)/g,(x,c,f)=>c+(IM[f]||f));
- const pre='<script>window.HL_FAM='+JSON.stringify(k||'sito')+';window.HL_IMGS='+JSON.stringify(IM)+';<\/script>';
+ const pre='<script>window.HL_FAM='+JSON.stringify(k||'sito')+';window.HL_IMGS='+JSON.stringify(IM)+';'
+  +(pdf?'window.HL_PDFINFO='+JSON.stringify(pdf).replace(/</g,'\\u003c')+';'+PDFJS:'')+'<\/script>';
  html=html.replace(/<head[^>]*>/i,h=>h+pre);
  if(esito)html=html.replace(/<\/body>(?![\s\S]*<\/body>)/i,avviso(esito)+'</body>');
  document.open();document.write(html);document.close();
@@ -150,7 +174,7 @@ async function apri(){
   acc=acc.filter(x=>x.id!==id);salva(acc);if(cache)try{await cache.delete(URLD)}catch(e){}
   errore('Questo codice non è più attivo. Chiedi il codice nuovo all’autore.',[['Torna all’accesso',hub]]);return;
  }
- if(m){Object.assign(a,{k:m.k,n:m.n,c:m.c,i:m.i,col:m.col});salva(acc);$('#nome').textContent=m.n}
+ if(m){Object.assign(a,{k:m.k,n:m.n,c:m.c,i:m.i,col:m.col,pn:m.pn,ps:m.ps});salva(acc);$('#nome').textContent=m.n}
  let vec=null,buf=null,esito='';
  if(cache)try{vec=await cache.match(URLD)}catch(e){}
  if(vec&&(!m||vec.headers.get('x-hl-v')===m.v)){
@@ -173,7 +197,7 @@ async function apri(){
   if(cache)try{await cache.delete(URLD)}catch(x){}
   errore('Il libro scaricato non si apre. Riprova.',[['Riprova',()=>location.reload()],['Torna all’accesso',hub]]);return;
  }
- mostra(pl,(m&&m.k)||a.k,esito);
+ mostra(pl,(m&&m.k)||a.k,esito,a.pn?{u:DATI+id+'.p',kb:a.kb,n:a.pn,s:a.ps}:null);
 }
 apri().catch(()=>errore('Il libro non si apre su questo telefono. Aggiorna il sistema o il browser e riprova.',[['Torna all’accesso',hub]]));
 })();

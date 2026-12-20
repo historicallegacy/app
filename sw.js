@@ -1,5 +1,5 @@
 // Historical Legacy: salva l'app sul telefono, così si apre anche senza rete (i libri cifrati li conserva la pagina fam/).
-const V='hl-79267b7eeb',FILES=["fam/index.html", "hub/index.html", "icone/apple-touch-icon.png", "icone/icona-192.png", "icone/icona-512.png", "index.html", "manifest.webmanifest"];
+const V='hl-24a9d31a32',FILES=["fam/index.html", "hub/index.html", "icone/apple-touch-icon.png", "icone/icona-192.png", "icone/icona-512.png", "index.html", "manifest.webmanifest"];
 self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n!==V&&n!=='hl-caratteri'&&n!=='hl-dati').map(n=>caches.delete(n)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{
