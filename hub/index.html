@@ -11,6 +11,7 @@
 <meta name="theme-color" content="#24361C">
 <link rel="manifest" href="../manifest.webmanifest">
 <link rel="apple-touch-icon" href="../icone/apple-touch-icon.png">
+<script src="../tv.js"></script>
 <script>
 // come nell'app Android: la pagina riceve il tema del telefono (?sys=light|dark) e lo segue se cambia
 (function(){var m=matchMedia('(prefers-color-scheme: dark)'),q=new URLSearchParams(location.search);
@@ -95,6 +96,8 @@ form{display:flex;flex-direction:column;align-items:center;gap:12px}
 (function(){
 const DATI=location.hostname==='appassets.androidplatform.net'?'https://historicallegacy.github.io/app/dati/':'../dati/';
 const SALE='historicallegacy:dati:3',GIRI=300000,ACC='hl_acc3';
+/* modalità TV (solo web app: tv.js, 26 dicembre 2026) */
+const DISP=window.HL_TVON?'questa TV':'questo telefono',SUL=window.HL_TVON?'sulla TV':'sul telefono';
 const te=new TextEncoder(),td=new TextDecoder();
 const hex=b=>Array.from(b,x=>x.toString(16).padStart(2,'0')).join('');
 const b64=b=>btoa(String.fromCharCode.apply(null,b));
@@ -147,9 +150,10 @@ async function carica(){
 }
 function go(id){location.href=`../fam/index.html?f=${id}&hub=1&sys=${SYS==='dark'?'dark':'light'}`}
 $('#list').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b)go(b.dataset.id)});
+if(window.HL_TVON)$('#reset').textContent='Togli gli accessi rapidi da '+DISP;
 let armed=false;
-$('#reset').addEventListener('click',()=>{const t='Togli gli accessi rapidi da questo telefono';
- if(!armed){armed=true;$('#reset').textContent='Tocca di nuovo per confermare';setTimeout(()=>{armed=false;$('#reset').textContent=t},4000);return}
+$('#reset').addEventListener('click',()=>{const t='Togli gli accessi rapidi da '+DISP;
+ if(!armed){armed=true;$('#reset').textContent=window.HL_TVON?'Premi di nuovo OK per confermare':'Tocca di nuovo per confermare';setTimeout(()=>{armed=false;$('#reset').textContent=t},4000);return}
  armed=false;$('#reset').textContent=t;acc=[];salva(acc);try{caches.delete('hl-dati')}catch(e){}list()});
 const inp=$('#cod'),msg=(t,ok)=>{$('#msg').textContent=t;$('#msg').className='msg'+(ok?' ok':'')};
 function scuoti(){inp.classList.remove('shake');void inp.offsetWidth;inp.classList.add('shake')}
@@ -172,7 +176,7 @@ $('#frm').addEventListener('submit',async e=>{
    Object.assign(a,{k:m.k,n:m.n,c:m.c,i:m.i,col:m.col});acc.push(a);salva(acc);list();
   }
   msg('');go(a.id);
- }catch(x){msg('Questo telefono non riesce a verificare il codice. Aggiorna il sistema o il browser e riprova')}
+ }catch(x){msg((window.HL_TVON?'Questa TV':'Questo telefono')+' non riesce a verificare il codice. Aggiorna il sistema o il browser e riprova')}
  finally{busy=false;$('#ent').disabled=false}
 });
 /* tornando indietro alla pagina d'accesso il campo è vuoto */

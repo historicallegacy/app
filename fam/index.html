@@ -11,6 +11,7 @@
 <meta name="theme-color" content="#24361C">
 <link rel="manifest" href="../manifest.webmanifest">
 <link rel="apple-touch-icon" href="../icone/apple-touch-icon.png">
+<script src="../tv.js"></script>
 <script>
 // come nell'app Android: la pagina riceve il tema del telefono (?sys=light|dark) e lo segue se cambia
 (function(){var m=matchMedia('(prefers-color-scheme: dark)'),q=new URLSearchParams(location.search);
@@ -73,6 +74,8 @@ h2{font:600 30px/1.1 'Cormorant Garamond',serif;margin:0}
 (function(){
 const DATI=location.hostname==='appassets.androidplatform.net'?'https://historicallegacy.github.io/app/dati/':'../dati/';
 const SALE='historicallegacy:dati:3',GIRI=300000,ACC='hl_acc3';
+/* modalità TV (solo web app: tv.js, 26 dicembre 2026) */
+const DISP=window.HL_TVON?'questa TV':'questo telefono',SUL=window.HL_TVON?'sulla TV':'sul telefono';
 const te=new TextEncoder(),td=new TextDecoder();
 const hex=b=>Array.from(b,x=>x.toString(16).padStart(2,'0')).join('');
 const b64=b=>btoa(String.fromCharCode.apply(null,b));
@@ -158,7 +161,7 @@ function mostra(pl,k,esito,pdf){
   if(nome==='index.html')html=td.decode(p);else IM[nome]=URL.createObjectURL(new Blob([p],{type:tipo}))}
  html=html.replace(/(["'])(img\/[^"'<>\s]+)/g,(x,c,f)=>c+(IM[f]||f));
  const pre='<script>window.HL_FAM='+JSON.stringify(k||'sito')+';window.HL_IMGS='+JSON.stringify(IM)+';'
-  +(pdf?'window.HL_PDFINFO='+JSON.stringify(pdf).replace(/</g,'\\u003c')+';'+PDFJS:'')+'<\/script>';
+  +(pdf?'window.HL_PDFINFO='+JSON.stringify(pdf).replace(/</g,'\\u003c')+';'+PDFJS:'')+'<\/script>'+(window.HL_TVON?'<script src="../tv.js"><\/script>':'');
  html=html.replace(/<head[^>]*>/i,h=>h+pre);
  if(esito)html=html.replace(/<\/body>(?![\s\S]*<\/body>)/i,avviso(esito)+'</body>');
  document.open();document.write(html);document.close();
@@ -179,7 +182,7 @@ async function apri(){
  if(cache)try{vec=await cache.match(URLD)}catch(e){}
  if(vec&&(!m||vec.headers.get('x-hl-v')===m.v)){
   buf=await vec.arrayBuffer();
-  if(AGG)esito=m?'Il libro è già aggiornato':'Senza connessione non si può aggiornare: resta la copia già sul telefono';
+  if(AGG)esito=m?'Il libro è già aggiornato':'Senza connessione non si può aggiornare: resta la copia già '+SUL;
  }
  if(!buf){
   if(!m){errore('Per aprire il libro la prima volta serve la connessione a Internet.',[['Riprova',()=>location.reload()],['Torna all’accesso',hub]]);return}
@@ -187,7 +190,7 @@ async function apri(){
    buf=await scarica(URLD,m.s);if(vec)esito='Scaricata la versione aggiornata del libro';
    if(cache)try{await cache.put(URLD,new Response(buf,{headers:{'content-type':'application/octet-stream','x-hl-v':m.v}}))}catch(e){}
   }catch(e){
-   if(vec){buf=await vec.arrayBuffer();if(AGG)esito='Aggiornamento non riuscito: resta la copia già sul telefono'}
+   if(vec){buf=await vec.arrayBuffer();if(AGG)esito='Aggiornamento non riuscito: resta la copia già '+SUL}
    else{errore('Scaricamento non riuscito: controlla la connessione e riprova.',[['Riprova',()=>location.reload()],['Torna all’accesso',hub]]);return}
   }
  }
@@ -199,7 +202,7 @@ async function apri(){
  }
  mostra(pl,(m&&m.k)||a.k,esito,a.pn?{u:DATI+id+'.p',kb:a.kb,n:a.pn,s:a.ps}:null);
 }
-apri().catch(()=>errore('Il libro non si apre su questo telefono. Aggiorna il sistema o il browser e riprova.',[['Torna all’accesso',hub]]));
+apri().catch(()=>errore('Il libro non si apre su '+DISP+'. Aggiorna il sistema o il browser e riprova.',[['Torna all’accesso',hub]]));
 })();
 </script>
 </body>
